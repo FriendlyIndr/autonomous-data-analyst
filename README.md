@@ -47,6 +47,10 @@ Use Python 3.11 or 3.12 for the smoothest dependency compatibility.
 git clone <your-repository-url>
 cd autonomous-data-analyst
 
+# Ubuntu specific pyenv version setup
+pyenv local 3.12
+$(pyenv which python) -m venv .venv
+
 python -m venv .venv
 # Ubuntu / macOS
 source .venv/bin/activate
