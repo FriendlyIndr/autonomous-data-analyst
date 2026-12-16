@@ -61,7 +61,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 
 cp .env.example .env
-streamlit run app/main.py
+python -m streamlit run app/main.py
 ```
 
 Open the local Streamlit URL printed in the terminal, upload a CSV, and click **Run autonomous analysis**.
