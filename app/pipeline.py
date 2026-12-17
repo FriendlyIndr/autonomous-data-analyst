@@ -120,10 +120,12 @@ def _agent_narrative(df, profile, quality, eda, insights):
         return "LLM narrative disabled. The report uses deterministic statistical findings. Set LLM_PROVIDER=groq and GROQ_API_KEY to enable AI-generated interpretation."
     try:
         from langchain_groq import ChatGroq
-        from langchain.agents import create_agent
+        from langgraph.prebuilt import create_react_agent
+
         tools=build_tools(df, _sql_runner(df))
         model=ChatGroq(model=GROQ_MODEL, api_key=GROQ_API_KEY, temperature=0)
-        agent=create_agent(model, tools)
+        agent = create_react_agent(model, tools)
+        
         prompt = (
             "You are a careful senior data analyst. Analyze the supplied dataset summary. "
             "Use tools when useful. Do not claim causation, do not invent business context, "
@@ -142,16 +144,22 @@ def _agent_narrative(df, profile, quality, eda, insights):
 
 def run_analysis(df: pd.DataFrame):
     """Execute the LangGraph analysis workflow for one in-memory DataFrame."""
+    # Define the nodes of the analysis graph, each node computes part of the analysis and passes state to the next node.
     def inspect_node(state):
         return {"profile":_profile(state["df"])}
+    
     def quality_node(state):
         return {"quality":_quality(state["df"])}
+    
     def eda_node(state):
         return {"eda":_eda(state["df"])}
+    
     def insight_node(state):
         return {"insights":_deterministic_insights(state["profile"],state["quality"],state["eda"])}
+    
     def agent_node(state):
         return {"narrative":_agent_narrative(state["df"],state["profile"],state["quality"],state["eda"],state["insights"])}
+    
     def report_node(state):
         report={"dataset_profile":state["profile"],"data_quality":state["quality"],
                 "exploratory_analysis":state["eda"],"key_findings":state["insights"],
