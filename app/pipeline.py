@@ -157,19 +157,24 @@ def run_analysis(df: pd.DataFrame):
                 "exploratory_analysis":state["eda"],"key_findings":state["insights"],
                 "ai_interpretation":state["narrative"]}
         return {"report":report}
+    
     graph=StateGraph(AnalysisState)
-    graph.add_node("inspect",inspect_node)
-    graph.add_node("quality",quality_node)
-    graph.add_node("eda",eda_node)
-    graph.add_node("insights",insight_node)
-    graph.add_node("analyst_agent",agent_node)
-    graph.add_node("report",report_node)
-    graph.set_entry_point("inspect")
-    graph.add_edge("inspect","quality")
-    graph.add_edge("quality","eda")
-    graph.add_edge("eda","insights")
-    graph.add_edge("insights","analyst_agent")
-    graph.add_edge("analyst_agent","report")
-    graph.add_edge("report",END)
+
+    graph.add_node("inspect_dataset",inspect_node)
+    graph.add_node("check_data_quality",quality_node)
+    graph.add_node("perform_eda",eda_node)
+    graph.add_node("identify_insights",insight_node)
+    graph.add_node("run_analyst_agent",agent_node)
+    graph.add_node("generate_report",report_node)
+
+    graph.set_entry_point("inspect_dataset")
+
+    graph.add_edge("inspect_dataset","check_data_quality")
+    graph.add_edge("check_data_quality","perform_eda")
+    graph.add_edge("perform_eda","identify_insights")
+    graph.add_edge("identify_insights","run_analyst_agent")
+    graph.add_edge("run_analyst_agent","generate_report")
+    graph.add_edge("generate_report",END)
+
     result=graph.compile().invoke({"df":df})
     return result["report"]
